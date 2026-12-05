@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#075E54" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Obrolan Cinta Kita" />
+  <title>Obrolan Cinta Kita</title>
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23075E54'/%3E%3Cpath d='M256 96c-88.4 0-160 66.3-160 148 0 36.6 14.4 70.1 38.3 96.1L112 416l81.2-21.3c19.8 6.1 40.9 9.3 62.8 9.3 88.4 0 160-66.3 160-148S344.4 96 256 96z' fill='%2325D366'/%3E%3Cpath d='M256 296c-34-26-64-53-64-82 0-17 13-30 30-30 13 0 25 8 34 20 9-12 21-20 34-20 17 0 30 13 30 30 0 29-30 56-64 82z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #efeae2; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    
+    /* Login Screen */
+    #login-screen { position: fixed; inset: 0; background: #075E54; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; z-index: 100; }
+    #login-screen h1 { font-size: 25px; margin-bottom: 6px; text-align: center; }
+    #login-screen p { font-size: 14px; opacity: 0.85; margin-bottom: 24px; text-align: center; max-width: 300px; }
+    .login-box { background: white; color: #111; padding: 22px; border-radius: 16px; width: 100%; max-width: 340px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+    .login-box label { font-size: 13px; color: #54656f; font-weight: 600; display: block; }
+    .login-box input { width: 100%; padding: 12px 14px; margin-top: 8px; border-radius: 10px; border: 1.5px solid #ddd; font-size: 16px; outline: none; }
+    .login-box input:focus { border-color: #25D366; }
+    .login-box button.primary-btn { width: 100%; padding: 12px; margin-top: 16px; border-radius: 10px; background: #25D366; color: white; border: none; font-size: 16px; font-weight: bold; cursor: pointer; }
+    .saved-accounts { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .account-chip { background: #f0f2f5; border: 1px solid #d1d7db; padding: 10px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; color: #075E54; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+    .slot-info { font-size: 12px; color: #667781; margin-top: 12px; text-align: center; }
+    .error-msg { color: #d93025; font-size: 13px; margin-top: 10px; display: none; text-align: center; }
+
+    /* Connection Banner */
+    #conn-banner { display: none; background: #f59e0b; color: #111; text-align: center; font-size: 12px; font-weight: 600; padding: 4px; z-index: 15; }
+
+    /* Header */
+    header { background: #075E54; color: white; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.2); z-index: 10; }
+    .partner-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; background: #25D366; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 17px; flex-shrink: 0; position: relative; }
+    .online-dot { width: 10px; height: 10px; border-radius: 50%; background: #25D366; border: 2px solid #075E54; position: absolute; bottom: 0; right: 0; display: none; }
+    .partner-name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .partner-status { font-size: 11.5px; opacity: 0.85; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .header-btn { background: rgba(255,255,255,0.15); border: none; color: white; padding: 6px 9px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+    .header-btn:active { background: rgba(255,255,255,0.3); }
+
+    /* Chat Area */
+    #chat-box { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; background-image: radial-gradient(#d4cfc7 1px, transparent 1px); background-size: 20px 20px; }
+    .msg { max-width: 82%; padding: 8px 10px; border-radius: 12px; font-size: 15px; line-height: 1.4; position: relative; word-wrap: break-word; box-shadow: 0 1px 1px rgba(0,0,0,0.1); }
+    .msg.sent { align-self: flex-end; background: #DCF8C6; border-top-right-radius: 2px; }
+    .msg.received { align-self: flex-start; background: #FFFFFF; border-top-left-radius: 2px; }
+    .msg.system-log { align-self: center; background: rgba(255,255,255,0.85); color: #54656f; font-size: 12px; padding: 5px 12px; border-radius: 14px; box-shadow: none; }
+    .msg img { max-width: 100%; max-height: 280px; border-radius: 8px; display: block; cursor: pointer; object-fit: cover; }
+    .msg video { width: 100%; max-width: 260px; max-height: 300px; border-radius: 8px; display: block; background: #000; }
+    .msg audio { width: 215px; height: 38px; margin-top: 2px; }
+
+    /* Quoted Reply */
+    .quoted-box { background: rgba(0,0,0,0.06); border-left: 3px solid #00A884; border-radius: 6px; padding: 5px 8px; margin-bottom: 6px; font-size: 12.5px; color: #3b4a54; }
+    .quoted-sender { font-weight: 700; color: #00A884; font-size: 11.5px; margin-bottom: 2px; }
+    .quoted-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+
+    /* Reaction Badge & Popup */
+    .reaction-badge { position: absolute; bottom: -10px; right: 8px; background: white; border-radius: 12px; padding: 1px 6px; font-size: 13px; box-shadow: 0 1px 3px rgba(0,0,0,0.2); display: none; gap: 2px; align-items: center; cursor: pointer; z-index: 2; }
+    .msg.received .reaction-badge { right: auto; left: 8px; }
+    .react-popup { display: none; position: absolute; top: -38px; right: 0; background: white; border-radius: 20px; padding: 4px 8px; box-shadow: 0 3px 10px rgba(0,0,0,0.2); gap: 6px; z-index: 20; }
+    .msg.received .react-popup { right: auto; left: 0; }
+    .react-popup span { font-size: 18px; cursor: pointer; }
+
+    /* Bubble Meta */
+    .msg-meta { display: flex; justify-content: flex-end; align-items: center; gap: 6px; font-size: 11px; color: #667781; margin-top: 4px; }
+    .ticks { color: #53bdeb; font-weight: bold; }
+    .msg-actions { display: inline-flex; gap: 4px; margin-right: auto; }
+    .mini-btn { background: none; border: none; color: #667781; font-size: 13px; cursor: pointer; padding: 1px 4px; border-radius: 4px; opacity: 0.75; }
+
+    /* Upload Progress Bar */
+    #upload-box { display: none; background: #075E54; color: white; padding: 6px 14px; font-size: 12px; }
+    .upload-top { display: flex; justify-content: space-between; margin-bottom: 4px; font-weight: 600; }
+    .progress-track { width: 100%; height: 5px; background: rgba(255,255,255,0.25); border-radius: 4px; overflow: hidden; }
+    #progress-fill { width: 0%; height: 100%; background: #25D366; transition: width 0.2s; }
+
+    /* Reply Preview Bar */
+    #reply-preview { display: none; background: #f0f2f5; padding: 8px 12px 0 12px; }
+    .reply-card { background: white; border-left: 4px solid #00A884; border-radius: 8px; padding: 6px 10px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+    .reply-info { overflow: hidden; }
+    .reply-title { font-weight: bold; color: #00A884; font-size: 12px; }
+    .reply-snippet { color: #54656f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+    #close-reply { background: none; border: none; font-size: 16px; color: #667781; cursor: pointer; padding: 2px 6px; }
+
+    /* Emoji Picker Drawer */
+    #emoji-drawer { display: none; background: #f0f2f5; border-top: 1px solid #dcdcdc; height: 220px; flex-direction: column; }
+    .emoji-tabs { display: flex; background: #e9edef; border-bottom: 1px solid #d1d7db; }
+    .emoji-tab { flex: 1; padding: 8px; border: none; background: none; font-size: 16px; cursor: pointer; opacity: 0.6; border-bottom: 2px solid transparent; }
+    .emoji-tab.active { opacity: 1; border-bottom-color: #00A884; background: #f0f2f5; }
+    #emoji-grid { flex: 1; overflow-y: auto; padding: 10px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; text-align: center; }
+    .emoji-item { font-size: 24px; cursor: pointer; padding: 4px; border-radius: 8px; user-select: none; }
+
+    /* Footer & Input */
+    footer { background: #f0f2f5; padding: 8px 10px; display: flex; align-items: center; gap: 8px; }
+    .input-wrap { flex: 1; background: white; border-radius: 24px; display: flex; align-items: center; padding: 4px 10px; min-height: 44px; gap: 2px; }
+    #msg-input { flex: 1; border: none; font-size: 15px; outline: none; background: transparent; padding: 6px 4px; min-width: 0; }
+    .icon-btn { background: none; border: none; font-size: 19px; color: #54656f; cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    #action-btn { width: 46px; height: 46px; border-radius: 50%; border: none; background: #00A884; color: white; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    #action-btn.recording { background: #ea4335; animation: pulse 1.2s infinite; }
+
+    /* Recording Bar */
+    #recording-bar { display: none; flex: 1; align-items: center; justify-content: space-between; color: #ea4335; font-weight: 600; font-size: 14px; padding: 0 8px; }
+    .rec-dot { width: 10px; height: 10px; background: #ea4335; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    #cancel-rec { background: none; border: none; color: #54656f; font-size: 14px; font-weight: 600; cursor: pointer; padding: 4px 8px; }
+
+    /* Image Lightbox */
+    #img-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 200; align-items: center; justify-content: center; padding: 16px; }
+    #img-modal img { max-width: 100%; max-height: 90dvh; border-radius: 8px; }
+
+    /* CALL & VIDEO CALL OVERLAY */
+    #call-screen { display: none; position: fixed; inset: 0; background: #0b141a; color: white; z-index: 300; flex-direction: column; align-items: center; justify-content: space-between; padding: 48px 24px 36px 24px; }
+    #remote-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #0b141a; display: none; z-index: 1; }
+    #local-video { position: absolute; bottom: 115px; right: 18px; width: 105px; height: 150px; object-fit: cover; border-radius: 12px; border: 2px solid rgba(255,255,255,0.4); background: #1f2c34; display: none; z-index: 3; }
+    .call-top-info { position: relative; z-index: 2; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; text-shadow: 0 1px 4px rgba(0,0,0,0.6); }
+    .call-avatar-lg { width: 88px; height: 88px; border-radius: 50%; background: #25D366; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: bold; margin-bottom: 6px; box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+    .call-title { font-size: 24px; font-weight: 600; }
+    .call-subtitle { font-size: 14px; opacity: 0.85; }
+    .call-controls { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 18px; background: rgba(20, 30, 36, 0.78); padding: 14px 22px; border-radius: 40px; backdrop-filter: blur(8px); }
+    .call-btn { width: 54px; height: 54px; border-radius: 50%; border: none; font-size: 21px; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.18); }
+    .call-btn.off { background: white; color: #111; }
+    .call-btn.accept { background: #25D366; animation: pulse 1.2s infinite; }
+    .call-btn.hangup { background: #ea4335; }
+
+    @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  </style>
+</head>
+<body>
+
+  <!-- Layar Masuk Berbasis Nama Saja -->
+  <div id="login-screen">
+    <h1>Obrolan Cinta Kita</h1>
+    <p>Tanpa nomor HP atau email. Cukup masukkan nama untuk masuk ke ruang berdua.</p>
+    <div class="login-box">
+      <label for="name-input">Nama Kamu:</label>
+      <input type="text" id="name-input" placeholder="Ketik nama panggilanmu..." maxlength="20" autocomplete="off" onkeypress="if(event.key==='Enter') loginWithName()" />
+      <div class="error-msg" id="login-error"></div>
+      <button class="primary-btn" onclick="loginWithName()">Buat / Masuk Akun</button>
+
+      <div class="saved-accounts" id="saved-accounts"></div>
+      <div class="slot-info" id="slot-info">Memeriksa slot akun...</div>
+    </div>
+  </div>
+
+  <!-- Banner Status Koneksi Real-time -->
+  <div id="conn-banner">Menghubungkan ulang ke server...</div>
+
+  <!-- Preview Foto Layar Penuh -->
+  <div id="img-modal" onclick="this.style.display='none'">
+    <img id="modal-img" src="" alt="Preview" />
+  </div>
+
+  <!-- Layar Panggilan Suara & Video Call -->
+  <div id="call-screen">
+    <video id="remote-video" autoplay playsinline></video>
+    <video id="local-video" autoplay playsinline muted></video>
+    <audio id="remote-audio" autoplay></audio>
+
+    <div class="call-top-info">
+      <div class="call-avatar-lg" id="call-avatar">❤</div>
+      <div class="call-title" id="call-partner-name">Pasangan</div>
+      <div class="call-subtitle" id="call-status-text">Memanggil...</div>
+    </div>
+
+    <div class="call-controls" id="call-controls"></div>
+  </div>
+
+  <!-- Header Chat -->
+  <header>
+    <div class="partner-info">
+      <div class="avatar">
+        <span id="partner-avatar">❤</span>
+        <span class="online-dot" id="online-dot"></span>
+      </div>
+      <div>
+        <div class="partner-name" id="partner-name">Obrolan Cinta Kita</div>
+        <div class="partner-status" id="partner-status">Menunggu pasangan bergabung...</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="header-btn" title="Video Call" onclick="startCall(true)">📹</button>
+      <button class="header-btn" title="Panggilan Suara" onclick="startCall(false)">📞</button>
+      <button class="header-btn" id="sound-toggle" title="Suara & Getar Notifikasi" onclick="toggleSound()">🔔</button>
+      <button class="header-btn" onclick="logout()">Keluar</button>
+    </div>
+  </header>
+
+  <!-- Area Pesan -->
+  <div id="chat-box" onclick="closePopups()"></div>
+
+  <!-- Indikator Upload Video / Foto dengan Persentase -->
+  <div id="upload-box">
+    <div class="upload-top">
+      <span id="upload-label">Mengunggah video...</span>
+      <span id="upload-percent">0%</span>
+    </div>
+    <div class="progress-track">
+      <div id="progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- Bar Pratinjau Balas Pesan -->
+  <div id="reply-preview">
+    <div class="reply-card">
+      <div class="reply-info">
+        <div class="reply-title" id="reply-sender">Membalas</div>
+        <div class="reply-snippet" id="reply-snippet"></div>
+      </div>
+      <button id="close-reply" onclick="cancelReply()">✕</button>
+    </div>
+  </div>
+
+  <!-- Input Pesan, Emoji, Foto, Video & Voice Note -->
+  <footer>
+    <input type="file" id="photo-input" accept="image/*" style="display: none;" onchange="handlePhoto(event)" />
+    <input type="file" id="video-input" accept="video/*" style="display: none;" onchange="handleVideoCloudinary(event)" />
+    <div class="input-wrap">
+      <button class="icon-btn" id="emoji-btn" title="Pilih Emoji" onclick="toggleEmojiDrawer()">😊</button>
+      <input type="text" id="msg-input" placeholder="Ketik pesan..." autocomplete="off" onfocus="closeEmojiDrawer()" oninput="handleTypingInput()" onkeypress="if(event.key==='Enter') handleAction()" />
+      <div id="recording-bar">
+        <span><span class="rec-dot"></span>Merekam <span id="rec-timer">00:00</span></span>
+        <button id="cancel-rec" onclick="cancelRecording()">Batal</button>
+      </div>
+      <button class="icon-btn" id="photo-btn" title="Kirim Foto" onclick="document.getElementById('photo-input').click()">📷</button>
+      <button class="icon-btn" id="video-btn" title="Kirim Video (Hingga 100MB)" onclick="document.getElementById('video-input').click()">🎥</button>
+    </div>
+    <button id="action-btn" onclick="handleAction()">🎤</button>
+  </footer>
+
+  <!-- Laci Pemilih Emoji -->
+  <div id="emoji-drawer">
+    <div class="emoji-tabs">
+      <button class="emoji-tab active" onclick="selectEmojiCat('love', this)">❤️</button>
+      <button class="emoji-tab" onclick="selectEmojiCat('smile', this)">😊</button>
+      <button class="emoji-tab" onclick="selectEmojiCat('gesture', this)">🙏</button>
+      <button class="emoji-tab" onclick="selectEmojiCat('food', this)">☕</button>
+    </div>
+    <div id="emoji-grid"></div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, push, onChildAdded, onChildChanged, onChildRemoved, remove, set, get, onValue, update, onDisconnect, serverTimestamp, goOnline } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // KONFIGURASI FIREBASE OBROLAN CINTA KITA
+    const firebaseConfig = {
+      apiKey: "AIzaSyDllXjxiLszDkw0P-_TdCGdFJ0CgsWTVI4",
+      authDomain: "obrolan-cinta-kita.firebaseapp.com",
+      databaseURL: "https://obrolan-cinta-kita-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "obrolan-cinta-kita",
+      storageBucket: "obrolan-cinta-kita.firebasestorage.app",
+      messagingSenderId: "841177447985",
+      appId: "1:841177447985:web:262eba10d053bd500edf10",
+      measurementId: "G-1Q85LFY6M0"
+    };
+
+    // KONFIGURASI CLOUDINARY UNTUK VIDEO PANJANG (OPSIONAL)
+    const CLOUDINARY_CLOUD_NAME = "PASTE_CLOUD_NAME_DISINI";
+    const CLOUDINARY_UPLOAD_PRESET = "obrolan_cinta";
+
+    // Daftarkan PWA Manifest secara otomatis dalam satu file
+    const manifestData = {
+      name: "Obrolan Cinta Kita",
+      short_name: "Obrolan Cinta Kita",
+      description: "Aplikasi chat dan video call pribadi khusus berdua",
+      start_url: "./index.html",
+      display: "standalone",
+      orientation: "portrait",
+      background_color: "#075E54",
+      theme_color: "#075E54",
+      icons: [{
+        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23075E54'/%3E%3Cpath d='M256 96c-88.4 0-160 66.3-160 148 0 36.6 14.4 70.1 38.3 96.1L112 416l81.2-21.3c19.8 6.1 40.9 9.3 62.8 9.3 88.4 0 160-66.3 160-148S344.4 96 256 96z' fill='%2325D366'/%3E%3Cpath d='M256 296c-34-26-64-53-64-82 0-17 13-30 30-30 13 0 25 8 34 20 9-12 21-20 34-20 17 0 30 13 30 30 0 29-30 56-64 82z' fill='%23ffffff'/%3E%3C/svg%3E",
+        sizes: "512x512",
+        type: "image/svg+xml",
+        purpose: "any maskable"
+      }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: "application/json" });
+    const manifestLink = document.createElement("link");
+    manifestLink.rel = "manifest";
+    manifestLink.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(manifestLink);
+
+    const EMOJI_DATA = {
+      love: ["❤️", "😘", "🥰", "😍", "💕", "💖", "💗", "💓", "💞", "💘", "🤗", "🥺", "💋", "🌹", "💐", "💍", "💑", "🫶", "✨", "🦋", "🌙", "⭐", "🔥", "💯"],
+      smile: ["😊", "😂", "🤣", "😁", "😅", "😉", "😌", "😋", "😛", "😜", "🤪", "😎", "🥳", "🤔", "🤭", "🤫", "😴", "🤤", "😭", "😢", "😤", "😡", "😱", "🤯"],
+      gesture: ["🙏", "👍", "👎", "👌", "✌️", "🤞", "🤟", "🤙", "👏", "🙌", "🤝", "💪", "👋", "🤚", "✋", "👉", "👈", "👆", "👇", "☝️", "👀", "🗣️", "🏃", "🛵"],
+      food: ["☕", "🧋", "🍵", "🍌", "🍩", "🍰", "🍫", "🍦", "🍕", "🍔", "🍜", "🍗", "🍚", "🥗", "🍓", "🍉", "🥭", "🍿", "🎉", "🎁", "🎵", "📸", "🏠", "🕌"]
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let currentUser = localStorage.getItem("obrolancintakita_user") || "";
+    let partnerUser = "";
+    let registeredUsers = {};
+    let partnerBaseStatus = "Offline";
+    let partnerIsTyping = false;
+    let typingTimeout = null;
+
+    let activeReply = null;
+    const messageStore = {};
+
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let recInterval = null;
+    let recSeconds = 0;
+
+    let soundEnabled = localStorage.getItem("chat_sound") !== "off";
+    let audioCtx = null;
+    const appStartTime = Date.now();
+
+    // Pantau Koneksi Real-Time Firebase
+    onValue(ref(db, ".info/connected"), (snap) => {
+      const connected = snap.val() === true;
+      document.getElementById("conn-banner").style.display = connected ? "none" : "block";
+      if (connected && currentUser) syncMyPresence();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && currentUser) {
+        goOnline(db);
+        syncMyPresence();
+        markAllUnreadAsRead();
+      }
+    });
+
+    function syncMyPresence() {
+      if (!currentUser) return;
+      const myStatusRef = ref(db, `status/${currentUser}`);
+      set(myStatusRef, { state: "online", typing: false, last_changed: serverTimestamp() });
+      onDisconnect(myStatusRef).set({ state: "offline", typing: false, last_changed: serverTimestamp() });
+    }
+
+    function markAllUnreadAsRead() {
+      Object.keys(messageStore).forEach((key) => {
+        const msg = messageStore[key];
+        if (msg && msg.sender !== currentUser && !msg.read) {
+          update(ref(db, `messages/${key}`), { read: true });
+        }
+      });
+    }
+
+    // Pantau Daftar Akun Nama (Maksimal 2 Orang)
+    onValue(ref(db, "users"), (snapshot) => {
+      registeredUsers = snapshot.val() || {};
+      const names = Object.keys(registeredUsers);
+      const slotInfo = document.getElementById("slot-info");
+      const savedBox = document.getElementById("saved-accounts");
+
+      if (names.length === 0) {
+        slotInfo.innerText = "Slot tersedia: 2 dari 2 (Belum ada akun terdaftar)";
+        savedBox.innerHTML = "";
+      } else if (names.length === 1) {
+        slotInfo.innerText = `Slot tersedia: 1 dari 2 (${names[0]} sudah bergabung)`;
+        savedBox.innerHTML = names.map(n => `
+          <div class="account-chip" onclick="quickLogin('${escapeHtml(n)}')">
+            <span>Masuk sebagai ${escapeHtml(n)}</span>
+            <span>→</span>
+          </div>
+        `).join("");
+      } else {
+        slotInfo.innerText = "Ruang penuh (Khusus 2 akun terdaftar)";
+        savedBox.innerHTML = names.map(n => `
+          <div class="account-chip" onclick="quickLogin('${escapeHtml(n)}')">
+            <span>Masuk sebagai ${escapeHtml(n)}</span>
+            <span>→</span>
+          </div>
+        `).join("");
+      }
+
+      if (currentUser) updatePartnerInfo();
+    });
+
+    function normalizeKey(name) {
+      return name.trim().replace(/[.#$\[\]\/]/g, "");
+    }
+
+    window.quickLogin = function(name) {
+      document.getElementById("name-input").value = name;
+      loginWithName();
+    };
+
+    window.loginWithName = async function() {
+      unlockAudio();
+      const rawName = document.getElementById("name-input").value;
+      const cleanName = normalizeKey(rawName);
+      const errEl = document.getElementById("login-error");
+      errEl.style.display = "none";
+
+      if (!cleanName || cleanName.length < 2) {
+        errEl.innerText = "Masukkan nama minimal 2 huruf.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      try {
+        const snap = await get(ref(db, "users"));
+        const users = snap.val() || {};
+        const existingNames = Object.keys(users);
+        const matchedName = existingNames.find(n => n.toLowerCase() === cleanName.toLowerCase());
+
+        if (matchedName) {
+          localStorage.setItem("obrolancintakita_user", matchedName);
+          currentUser = matchedName;
+          initApp();
+        } else if (existingNames.length < 2) {
+          await set(ref(db, `users/${cleanName}`), { joinedAt: Date.now() });
+          localStorage.setItem("obrolancintakita_user", cleanName);
+          currentUser = cleanName;
+          initApp();
+        } else {
+          errEl.innerText = "Maaf, ruang ini sudah penuh (khusus untuk 2 orang saja).";
+          errEl.style.display = "block";
+        }
+      } catch (e) {
+        errEl.innerText = "Gagal terhubung ke Firebase: " + e.message;
+        errEl.style.display = "block";
+      }
+    };
+
+    window.logout = function() {
+      if (currentUser) {
+        set(ref(db, `status/${currentUser}`), { state: "offline", typing: false, last_changed: serverTimestamp() });
+      }
+      localStorage.removeItem("obrolancintakita_user");
+      location.reload();
+    };
+
+    function renderPartnerStatusText() {
+      const statusEl = document.getElementById("partner-status");
+      if (!partnerUser) {
+        statusEl.innerText = "Menunggu pasangan bergabung...";
+        return;
+      }
+      statusEl.innerText = partnerIsTyping ? "sedang mengetik..." : partnerBaseStatus;
+    }
+
+    function updatePartnerInfo() {
+      const names = Object.keys(registeredUsers);
+      const other = names.find(n => n !== currentUser);
+      if (other && other !== partnerUser) {
+        partnerUser = other;
+        document.getElementById("partner-name").innerText = partnerUser;
+        document.getElementById("partner-avatar").innerText = partnerUser[0].toUpperCase();
+
+        onValue(ref(db, `status/${partnerUser}`), (snapshot) => {
+          const data = snapshot.val();
+          const dot = document.getElementById("online-dot");
+          partnerIsTyping = !!(data && data.typing);
+
+          if (data && data.state === "online") {
+            partnerBaseStatus = "Online";
+            dot.style.display = "block";
+          } else if (data && data.last_changed) {
+            const date = new Date(data.last_changed);
+            partnerBaseStatus = "Terakhir dilihat " + date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+            dot.style.display = "none";
+          } else {
+            partnerBaseStatus = "Offline";
+            dot.style.display = "none";
+          }
+          renderPartnerStatusText();
+        });
+      } else if (!other) {
+        document.getElementById("partner-name").innerText = "Obrolan Cinta Kita";
+        document.getElementById("partner-avatar").innerText = "❤";
+        renderPartnerStatusText();
+      }
+    }
+
+    // ==================== UPLOAD VIDEO KE CLOUDINARY / FALLBACK LOKAL ====================
+    window.handleVideoCloudinary = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      // Jika Cloudinary belum diisi, otomatis kirim video pendek (< 4 MB) lewat Firebase
+      if (CLOUDINARY_CLOUD_NAME === "PASTE_CLOUD_NAME_DISINI") {
+        if (file.size > 4 * 1024 * 1024) {
+          alert("Untuk video di atas 4 MB, isi dulu CLOUDINARY_CLOUD_NAME di index.html.");
+          event.target.value = "";
+          return;
+        }
+        const uploadBox = document.getElementById("upload-box");
+        document.getElementById("upload-label").innerText = "Mengirim video pendek...";
+        document.getElementById("upload-percent").innerText = "100%";
+        document.getElementById("progress-fill").style.width = "100%";
+        uploadBox.style.display = "block";
+
+        const reader = new FileReader();
+        reader.onload = async function(e) {
+          await push(ref(db, "messages"), {
+            sender: currentUser,
+            type: "video",
+            media: e.target.result,
+            timestamp: Date.now(),
+            read: false,
+            ...(activeReply ? { replyTo: activeReply } : {})
+          });
+          cancelReply();
+          uploadBox.style.display = "none";
+        };
+        reader.readAsDataURL(file);
+        event.target.value = "";
+        return;
+      }
+
+      if (file.size > 100 * 1024 * 1024) {
+        alert("Ukuran video melebihi batas 100 MB.");
+        event.target.value = "";
+        return;
+      }
+
+      const uploadBox = document.getElementById("upload-box");
+      const uploadLabel = document.getElementById("upload-label");
+      const uploadPercent = document.getElementById("upload-percent");
+      const progressFill = document.getElementById("progress-fill");
+
+      uploadLabel.innerText = "Mengunggah video ke awan...";
+      uploadPercent.innerText = "0%";
+      progressFill.style.width = "0%";
+      uploadBox.style.display = "block";
+
+      const url = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`;
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", url, true);
+
+      xhr.upload.onprogress = function(e) {
+        if (e.lengthComputable) {
+          const pct = Math.round((e.loaded / e.total) * 100);
+          uploadPercent.innerText = pct + "%";
+          progressFill.style.width = pct + "%";
+          if (pct === 100) {
+            uploadLabel.innerText = "Memproses video agar ringan diputar...";
+          }
+        }
+      };
+
+      xhr.onload = async function() {
+        uploadBox.style.display = "none";
+        if (xhr.status >= 200 && xhr.status < 300) {
+          const res = JSON.parse(xhr.responseText);
+          const optimizedUrl = res.secure_url.replace("/upload/", "/upload/q_auto,f_mp4/");
+
+          const payload = {
+            sender: currentUser,
+            type: "video",
+            media: optimizedUrl,
+            timestamp: Date.now(),
+            read: false
+          };
+          if (activeReply) payload.replyTo = activeReply;
+
+          await push(ref(db, "messages"), payload);
+          cancelReply();
+        } else {
+          alert("Gagal mengunggah video ke Cloudinary. Pastikan Upload Preset diatur ke Unsigned.");
+        }
+      };
+
+      xhr.onerror = function() {
+        uploadBox.style.display = "none";
+        alert("Koneksi internet terputus saat mengunggah video.");
+      };
+
+      xhr.send(formData);
+      event.target.value = "";
+    };
+    // =========================================================================
+
+    // ==================== WEBRTC CALL & VIDEO CALL ====================
+    const rtcConfig = {
+      iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" },
+        { urls: "stun:stun2.l.google.com:19302" }
+      ]
+    };
+    let peerConnection = null;
+    let localStream = null;
+    let isVideoCall = false;
+    let isMicMuted = false;
+    let isCamOff = false;
+    let facingMode = "user";
+    let callTimerInterval = null;
+    let callSeconds = 0;
+    let ringtoneInterval = null;
+    let iceUnsub = null;
+    let pendingCandidates = [];
+    let isCallerRole = false;
+
+    function startRingtone() {
+      stopRingtone();
+      triggerIncomingAlert();
+      ringtoneInterval = setInterval(() => {
+        if (soundEnabled) triggerIncomingAlert();
+      }, 2200);
+    }
+
+    function stopRingtone() {
+      if (ringtoneInterval) {
+        clearInterval(ringtoneInterval);
+        ringtoneInterval = null;
+      }
+    }
+
+    function startCallTimer() {
+      stopCallTimer();
+      callSeconds = 0;
+      callTimerInterval = setInterval(() => {
+        callSeconds++;
+        const m = String(Math.floor(callSeconds / 60)).padStart(2, "0");
+        const s = String(callSeconds % 60).padStart(2, "0");
+        document.getElementById("call-status-text").innerText = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function stopCallTimer() {
+      if (callTimerInterval) {
+        clearInterval(callTimerInterval);
+        callTimerInterval = null;
+      }
+    }
+
+    function renderActiveCallControls() {
+      const ctrl = document.getElementById("call-controls");
+      ctrl.innerHTML = `
+        <button class="call-btn ${isMicMuted ? 'off' : ''}" onclick="toggleMuteMic()">${isMicMuted ? '🔇' : '🎤'}</button>
+        ${isVideoCall ? `<button class="call-btn ${isCamOff ? 'off' : ''}" onclick="toggleCamera()">${isCamOff ? '🚫' : '📷'}</button>` : ''}
+        ${isVideoCall ? `<button class="call-btn" onclick="switchCamera()">🔄</button>` : ''}
+        <button class="call-btn hangup" onclick="endCall(true, true)">📵</button>
+      `;
+    }
+
+    window.toggleMuteMic = function() {
+      if (!localStream) return;
+      isMicMuted = !isMicMuted;
+      localStream.getAudioTracks().forEach(t => t.enabled = !isMicMuted);
+      renderActiveCallControls();
+    };
+
+    window.toggleCamera = function() {
+      if (!localStream) return;
+      isCamOff = !isCamOff;
+      localStream.getVideoTracks().forEach(t => t.enabled = !isCamOff);
+      renderActiveCallControls();
+    };
+
+    window.switchCamera = async function() {
+      if (!isVideoCall || !peerConnection) return;
+      facingMode = facingMode === "user" ? "environment" : "user";
+      try {
+        const newStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facingMode },
+          audio: false
+        });
+        const newVideoTrack = newStream.getVideoTracks()[0];
+        const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === "video");
+        if (sender) await sender.replaceTrack(newVideoTrack);
+
+        localStream.getVideoTracks().forEach(t => t.stop());
+        localStream.removeTrack(localStream.getVideoTracks()[0]);
+        localStream.addTrack(newVideoTrack);
+        document.getElementById("local-video").srcObject = localStream;
+      } catch (e) {}
+    };
+
+    async function setupMedia(withVideo) {
+      localStream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: withVideo ? { facingMode: facingMode } : false
+      });
+      if (withVideo) {
+        const localVid = document.getElementById("local-video");
+        localVid.srcObject = localStream;
+        localVid.style.display = "block";
+      }
+    }
+
+    async function flushPendingCandidates() {
+      if (!peerConnection || !peerConnection.remoteDescription) return;
+      while (pendingCandidates.length > 0) {
+        const cand = pendingCandidates.shift();
+        await peerConnection.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+      }
+    }
+
+    function createPeer(role) {
+      pendingCandidates = [];
+      peerConnection = new RTCPeerConnection(rtcConfig);
+      localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+
+      peerConnection.ontrack = (event) => {
+        const remoteStream = event.streams[0];
+        if (isVideoCall) {
+          const remoteVid = document.getElementById("remote-video");
+          remoteVid.srcObject = remoteStream;
+          remoteVid.style.display = "block";
+          document.getElementById("call-avatar").style.display = "none";
+        } else {
+          document.getElementById("remote-audio").srcObject = remoteStream;
+        }
+      };
+
+      peerConnection.onicecandidate = (event) => {
+        if (event.candidate) {
+          push(ref(db, `call/candidates/${role}`), event.candidate.toJSON());
+        }
+      };
+
+      peerConnection.onconnectionstatechange = () => {
+        if (!peerConnection) return;
+        if (peerConnection.connectionState === "connected") {
+          stopRingtone();
+          startCallTimer();
+        } else if (["disconnected", "failed", "closed"].includes(peerConnection.connectionState)) {
+          endCall(false, false);
+        }
+      };
+    }
+
+    window.startCall = async function(withVideo) {
+      if (!partnerUser) {
+        alert("Pasanganmu belum membuat akun di Obrolan Cinta Kita.");
+        return;
+      }
+      unlockAudio();
+      isCallerRole = true;
+      isVideoCall = withVideo;
+      isMicMuted = false;
+      isCamOff = false;
+      facingMode = "user";
+
+      try {
+        await setupMedia(withVideo);
+      } catch (err) {
+        alert("Izin kamera/mikrofon ditolak.");
+        return;
+      }
+
+      document.getElementById("call-partner-name").innerText = partnerUser;
+      document.getElementById("call-avatar").innerText = partnerUser[0].toUpperCase();
+      document.getElementById("call-avatar").style.display = "flex";
+      document.getElementById("call-status-text").innerText = withVideo ? "Memanggil video..." : "Memanggil suara...";
+      document.getElementById("call-screen").style.display = "flex";
+      renderActiveCallControls();
+
+      await remove(ref(db, "call"));
+      createPeer("caller");
+
+      const offer = await peerConnection.createOffer();
+      await peerConnection.setLocalDescription(offer);
+
+      await set(ref(db, "call/info"), {
+        caller: currentUser,
+        callee: partnerUser,
+        video: withVideo,
+        status: "ringing",
+        createdAt: Date.now(),
+        offer: { type: offer.type, sdp: offer.sdp }
+      });
+
+      const calleeCandRef = ref(db, "call/candidates/callee");
+      iceUnsub = onChildAdded(calleeCandRef, (snap) => {
+        const cand = snap.val();
+        if (!cand || !peerConnection) return;
+        if (peerConnection.remoteDescription) {
+          peerConnection.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+        } else {
+          pendingCandidates.push(cand);
+        }
+      });
+    };
+
+    window.acceptIncomingCall = async function() {
+      unlockAudio();
+      stopRingtone();
+      isCallerRole = false;
+
+      const snap = await get(ref(db, "call/info"));
+      const info = snap.val();
+      if (!info || !info.offer) return;
+
+      isVideoCall = !!info.video;
+      isMicMuted = false;
+      isCamOff = false;
+      facingMode = "user";
+
+      try {
+        await setupMedia(isVideoCall);
+      } catch (err) {
+        alert("Izin kamera/mikrofon ditolak.");
+        endCall(true, false);
+        return;
+      }
+
+      document.getElementById("call-status-text").innerText = "Menghubungkan...";
+      renderActiveCallControls();
+
+      createPeer("callee");
+      await peerConnection.setRemoteDescription(new RTCSessionDescription(info.offer));
+      await flushPendingCandidates();
+
+      const answer = await peerConnection.createAnswer();
+      await peerConnection.setLocalDescription(answer);
+
+      await update(ref(db, "call/info"), {
+        status: "answered",
+        answer: { type: answer.type, sdp: answer.sdp }
+      });
+
+      const callerCandRef = ref(db, "call/candidates/caller");
+      iceUnsub = onChildAdded(callerCandRef, (snap) => {
+        const cand = snap.val();
+        if (!cand || !peerConnection) return;
+        if (peerConnection.remoteDescription) {
+          peerConnection.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+        } else {
+          pendingCandidates.push(cand);
+        }
+      });
+    };
+
+    window.endCall = async function(clearDb = true, logHistory = false) {
+      const wasConnected = callSeconds > 0;
+      const durM = String(Math.floor(callSeconds / 60)).padStart(2, "0");
+      const durS = String(callSeconds % 60).padStart(2, "0");
+      const callLabel = isVideoCall ? "Video Call" : "Panggilan Suara";
+
+      stopRingtone();
+      stopCallTimer();
+
+      if (iceUnsub) { iceUnsub(); iceUnsub = null; }
+      if (peerConnection) { peerConnection.close(); peerConnection = null; }
+      if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+
+      document.getElementById("remote-video").style.display = "none";
+      document.getElementById("remote-video").srcObject = null;
+      document.getElementById("local-video").style.display = "none";
+      document.getElementById("local-video").srcObject = null;
+      document.getElementById("remote-audio").srcObject = null;
+      document.getElementById("call-screen").style.display = "none";
+
+      if (clearDb) await remove(ref(db, "call"));
+
+      if (logHistory && isCallerRole) {
+        const summary = wasConnected
+          ? `${isVideoCall ? '📹' : '📞'} ${callLabel} • ${durM}:${durS}`
+          : `${isVideoCall ? '📹' : '📞'} ${callLabel} tidak terjawab`;
+        push(ref(db, "messages"), {
+          sender: currentUser,
+          type: "system",
+          text: summary,
+          timestamp: Date.now(),
+          read: false
+        });
+      }
+    };
+
+    function listenForCalls() {
+      onValue(ref(db, "call/info"), async (snapshot) => {
+        const info = snapshot.val();
+        if (!info) {
+          if (document.getElementById("call-screen").style.display === "flex") endCall(false, false);
+          return;
+        }
+
+        if (info.createdAt && Date.now() - info.createdAt > 60000 && info.status === "ringing") {
+          remove(ref(db, "call"));
+          return;
+        }
+
+        if (info.callee === currentUser && info.status === "ringing" && !peerConnection) {
+          isVideoCall = !!info.video;
+          document.getElementById("call-partner-name").innerText = info.caller;
+          document.getElementById("call-avatar").innerText = info.caller[0].toUpperCase();
+          document.getElementById("call-avatar").style.display = "flex";
+          document.getElementById("call-status-text").innerText = info.video ? "Video Call masuk..." : "Panggilan suara masuk...";
+          document.getElementById("call-screen").style.display = "flex";
+          document.getElementById("call-controls").innerHTML = `
+            <button class="call-btn accept" onclick="acceptIncomingCall()">📞</button>
+            <button class="call-btn hangup" onclick="endCall(true, false)">📵</button>
+          `;
+          startRingtone();
+        }
+
+        if (info.caller === currentUser && info.status === "answered" && info.answer && peerConnection && !peerConnection.currentRemoteDescription) {
+          await peerConnection.setRemoteDescription(new RTCSessionDescription(info.answer));
+          await flushPendingCandidates();
+        }
+      });
+    }
+    // ===================================================================
+
+    window.selectEmojiCat = function(cat, btnEl) {
+      document.querySelectorAll(".emoji-tab").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      const grid = document.getElementById("emoji-grid");
+      grid.innerHTML = EMOJI_DATA[cat].map(em => `<span class="emoji-item" onclick="insertEmoji('${em}')">${em}</span>`).join("");
+    };
+    selectEmojiCat("love");
+
+    window.toggleEmojiDrawer = function() {
+      const drawer = document.getElementById("emoji-drawer");
+      const isOpen = drawer.style.display === "flex";
+      drawer.style.display = isOpen ? "none" : "flex";
+      document.getElementById("emoji-btn").innerText = isOpen ? "😊" : "⌨️";
+      if (!isOpen) {
+        const chatBox = document.getElementById("chat-box");
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+    };
+
+    window.closeEmojiDrawer = function() {
+      document.getElementById("emoji-drawer").style.display = "none";
+      document.getElementById("emoji-btn").innerText = "😊";
+    };
+
+    window.insertEmoji = function(emoji) {
+      const input = document.getElementById("msg-input");
+      const start = input.selectionStart || input.value.length;
+      const end = input.selectionEnd || input.value.length;
+      input.value = input.value.slice(0, start) + emoji + input.value.slice(end);
+      input.selectionStart = input.selectionEnd = start + emoji.length;
+      handleTypingInput();
+    };
+
+    window.toggleReactPopup = function(e, key) {
+      e.stopPropagation();
+      closePopups();
+      const popup = document.getElementById(`react-popup-${key}`);
+      if (popup) popup.style.display = "flex";
+    };
+
+    window.closePopups = function() {
+      document.querySelectorAll(".react-popup").forEach(p => p.style.display = "none");
+    };
+
+    window.sendReaction = function(e, key, emoji) {
+      e.stopPropagation();
+      closePopups();
+      const currentReacts = (messageStore[key] && messageStore[key].reactions) || {};
+      const newVal = currentReacts[currentUser] === emoji ? null : emoji;
+      update(ref(db, `messages/${key}/reactions`), { [currentUser]: newVal });
+    };
+
+    function renderReactions(key, reactions) {
+      const badge = document.getElementById(`react-badge-${key}`);
+      if (!badge) return;
+      if (!reactions) {
+        badge.style.display = "none";
+        badge.innerHTML = "";
+        return;
+      }
+      const list = Object.values(reactions).filter(Boolean);
+      if (list.length === 0) {
+        badge.style.display = "none";
+        badge.innerHTML = "";
+      } else {
+        badge.style.display = "flex";
+        badge.innerHTML = list.join(" ");
+      }
+    }
+
+    function updateSoundIcon() {
+      document.getElementById("sound-toggle").innerText = soundEnabled ? "🔔" : "🔕";
+    }
+    updateSoundIcon();
+
+    function unlockAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+    document.addEventListener("touchstart", unlockAudio, { once: true });
+    document.addEventListener("click", unlockAudio, { once: true });
+
+    function triggerIncomingAlert() {
+      if (!soundEnabled) return;
+      if ("vibrate" in navigator) navigator.vibrate([120, 60, 120]);
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc1.type = "sine";
+        osc2.type = "sine";
+        osc1.frequency.setValueAtTime(1046.5, now);
+        osc2.frequency.setValueAtTime(1318.5, now + 0.09);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.22, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.11);
+        osc2.start(now + 0.09);
+        osc2.stop(now + 0.34);
+      } catch (e) {}
+    }
+
+    window.toggleSound = function() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("chat_sound", soundEnabled ? "on" : "off");
+      updateSoundIcon();
+      if (soundEnabled) triggerIncomingAlert();
+    };
+
+    window.openImage = function(src) {
+      document.getElementById("modal-img").src = src;
+      document.getElementById("img-modal").style.display = "flex";
+    };
+
+    window.setReply = function(key) {
+      const msg = messageStore[key];
+      if (!msg) return;
+      let snippet = msg.text || "";
+      if (msg.type === "image") snippet = "📷 Foto";
+      if (msg.type === "video") snippet = "🎥 Video";
+      if (msg.type === "audio") snippet = "🎤 Catatan suara";
+
+      activeReply = { sender: msg.sender, snippet: snippet };
+      document.getElementById("reply-sender").innerText = "Membalas " + msg.sender;
+      document.getElementById("reply-snippet").innerText = snippet;
+      document.getElementById("reply-preview").style.display = "block";
+      document.getElementById("msg-input").focus();
+    };
+
+    window.cancelReply = function() {
+      activeReply = null;
+      document.getElementById("reply-preview").style.display = "none";
+    };
+
+    window.deleteMessage = function(key) {
+      if (confirm("Hapus pesan ini untuk berdua?")) {
+        remove(ref(db, `messages/${key}`));
+      }
+    };
+
+    function initApp() {
+      if (!currentUser) return;
+      document.getElementById("login-screen").style.display = "none";
+
+      updatePartnerInfo();
+      syncMyPresence();
+      listenForCalls();
+
+      const messagesRef = ref(db, "messages");
+      const chatBox = document.getElementById("chat-box");
+      chatBox.innerHTML = "";
+
+      onChildAdded(messagesRef, (snapshot) => {
+        const msg = snapshot.val();
+        const key = snapshot.key;
+        messageStore[key] = msg;
+
+        if (msg.sender !== currentUser) {
+          if (!msg.read && document.visibilityState === "visible") {
+            update(ref(db, `messages/${key}`), { read: true });
+          }
+          if (msg.timestamp && msg.timestamp > appStartTime - 2000) {
+            triggerIncomingAlert();
+          }
+        }
+        renderMessage(key, msg);
+      });
+
+      onChildChanged(messagesRef, (snapshot) => {
+        const msg = snapshot.val();
+        const key = snapshot.key;
+        messageStore[key] = msg;
+
+        const tickEl = document.getElementById(`tick-${key}`);
+        if (tickEl && msg.read) {
+          tickEl.classList.add("ticks");
+        }
+        renderReactions(key, msg.reactions);
+      });
+
+      onChildRemoved(messagesRef, (snapshot) => {
+        const key = snapshot.key;
+        delete messageStore[key];
+        const el = document.getElementById(`msg-${key}`);
+        if (el) el.remove();
+      });
+    }
+
+    function renderMessage(key, msg) {
+      const chatBox = document.getElementById("chat-box");
+      if (document.getElementById(`msg-${key}`)) return;
+
+      const div = document.createElement("div");
+      div.id = `msg-${key}`;
+
+      if (msg.type === "system") {
+        div.className = "msg system-log";
+        div.innerText = msg.text;
+        chatBox.appendChild(div);
+        chatBox.scrollTop = chatBox.scrollHeight;
+        return;
+      }
+
+      const isSent = msg.sender === currentUser;
+      div.className = `msg ${isSent ? "sent" : "received"}`;
+
+      const time = msg.timestamp
+        ? new Date(msg.timestamp).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+        : "";
+
+      let replyHtml = "";
+      if (msg.replyTo) {
+        replyHtml = `
+          <div class="quoted-box">
+            <div class="quoted-sender">${escapeHtml(msg.replyTo.sender)}</div>
+            <div class="quoted-text">${escapeHtml(msg.replyTo.snippet)}</div>
+          </div>
+        `;
+      }
+
+      let contentHtml = "";
+      if (msg.type === "image" && msg.media) {
+        contentHtml = `<img src="${msg.media}" alt="Foto" onclick="openImage('${msg.media}')" />`;
+      } else if (msg.type === "video" && msg.media) {
+        contentHtml = `<video controls playsinline preload="metadata" src="${msg.media}"></video>`;
+      } else if (msg.type === "audio" && msg.media) {
+        contentHtml = `<audio controls src="${msg.media}"></audio>`;
+      } else {
+        contentHtml = `<div>${escapeHtml(msg.text || "")}</div>`;
+      }
+
+      const quickReacts = ["❤️", "😂", "😮", "😢", "🙏", "👍"]
+        .map(em => `<span onclick="sendReaction(event, '${key}', '${em}')">${em}</span>`)
+        .join("");
+
+      div.innerHTML = `
+        <div class="react-popup" id="react-popup-${key}">${quickReacts}</div>
+        ${replyHtml}
+        ${contentHtml}
+        <div class="msg-meta">
+          <span class="msg-actions">
+            <button class="mini-btn" title="Reaksi" onclick="toggleReactPopup(event, '${key}')">😊+</button>
+            <button class="mini-btn" title="Balas" onclick="setReply('${key}')">↩</button>
+            ${isSent ? `<button class="mini-btn" title="Hapus" onclick="deleteMessage('${key}')">🗑️</button>` : ""}
+          </span>
+          <span>${time}</span>
+          ${isSent ? `<span id="tick-${key}" class="${msg.read ? 'ticks' : ''}">✓✓</span>` : ""}
+        </div>
+        <div class="reaction-badge" id="react-badge-${key}" onclick="toggleReactPopup(event, '${key}')"></div>
+      `;
+      chatBox.appendChild(div);
+      renderReactions(key, msg.reactions);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    window.handleTypingInput = function() {
+      if (isRecording) return;
+      const text = document.getElementById("msg-input").value.trim();
+      document.getElementById("action-btn").innerText = text ? "➤" : "🎤";
+
+      if (currentUser) {
+        update(ref(db, `status/${currentUser}`), { typing: text.length > 0 });
+        clearTimeout(typingTimeout);
+        typingTimeout = setTimeout(() => {
+          update(ref(db, `status/${currentUser}`), { typing: false });
+        }, 2000);
+      }
+    };
+
+    window.handleAction = function() {
+      unlockAudio();
+      closeEmojiDrawer();
+      const text = document.getElementById("msg-input").value.trim();
+      if (isRecording) {
+        stopAndSendRecording();
+      } else if (text) {
+        sendTextMessage(text);
+      } else {
+        startRecording();
+      }
+    };
+
+    function sendTextMessage(text) {
+      const payload = {
+        sender: currentUser,
+        type: "text",
+        text: text,
+        timestamp: Date.now(),
+        read: false
+      };
+      if (activeReply) payload.replyTo = activeReply;
+
+      push(ref(db, "messages"), payload);
+      document.getElementById("msg-input").value = "";
+      update(ref(db, `status/${currentUser}`), { typing: false });
+      cancelReply();
+      document.getElementById("action-btn").innerText = "🎤";
+    }
+
+    // Kirim Foto (Kompres Otomatis)
+    window.handlePhoto = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const uploadBox = document.getElementById("upload-box");
+      document.getElementById("upload-label").innerText = "Mengirim foto...";
+      document.getElementById("upload-percent").innerText = "100%";
+      document.getElementById("progress-fill").style.width = "100%";
+      uploadBox.style.display = "block";
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = async function() {
+          const canvas = document.createElement("canvas");
+          const MAX_WIDTH = 900;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_WIDTH) {
+            height *= MAX_WIDTH / width;
+            width = MAX_WIDTH;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const compressedBase64 = canvas.toDataURL("image/jpeg", 0.72);
+          const payload = {
+            sender: currentUser,
+            type: "image",
+            media: compressedBase64,
+            timestamp: Date.now(),
+            read: false
+          };
+          if (activeReply) payload.replyTo = activeReply;
+
+          await push(ref(db, "messages"), payload);
+          cancelReply();
+          uploadBox.style.display = "none";
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    };
+
+    async function startRecording() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream, { audioBitsPerSecond: 24000 });
+        audioChunks = [];
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(track => track.stop());
+          if (!isRecording) return;
+
+          const audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const payload = {
+              sender: currentUser,
+              type: "audio",
+              media: reader.result,
+              timestamp: Date.now(),
+              read: false
+            };
+            if (activeReply) payload.replyTo = activeReply;
+
+            push(ref(db, "messages"), payload);
+            cancelReply();
+          };
+          reader.readAsDataURL(audioBlob);
+          resetRecordingUI();
+        };
+
+        mediaRecorder.start();
+        isRecording = true;
+        recSeconds = 0;
+
+        document.getElementById("msg-input").style.display = "none";
+        document.getElementById("emoji-btn").style.display = "none";
+        document.getElementById("photo-btn").style.display = "none";
+        document.getElementById("video-btn").style.display = "none";
+        document.getElementById("recording-bar").style.display = "flex";
+        document.getElementById("action-btn").innerText = "➤";
+        document.getElementById("action-btn").classList.add("recording");
+
+        recInterval = setInterval(() => {
+          recSeconds++;
+          const m = String(Math.floor(recSeconds / 60)).padStart(2, "0");
+          const s = String(recSeconds % 60).padStart(2, "0");
+          document.getElementById("rec-timer").innerText = `${m}:${s}`;
+          if (recSeconds >= 60) stopAndSendRecording();
+        }, 1000);
+
+      } catch (err) {
+        alert("Izin mikrofon ditolak atau tidak didukung oleh browser ini.");
+      }
+    }
+
+    function stopAndSendRecording() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      }
+    }
+
+    window.cancelRecording = function() {
+      isRecording = false;
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      }
+      resetRecordingUI();
+    };
+
+    function resetRecordingUI() {
+      isRecording = false;
+      clearInterval(recInterval);
+      document.getElementById("rec-timer").innerText = "00:00";
+      document.getElementById("recording-bar").style.display = "none";
+      document.getElementById("msg-input").style.display = "block";
+      document.getElementById("emoji-btn").style.display = "flex";
+      document.getElementById("photo-btn").style.display = "flex";
+      document.getElementById("video-btn").style.display = "flex";
+      document.getElementById("action-btn").classList.remove("recording");
+      document.getElementById("action-btn").innerText = "🎤";
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    if (currentUser) initApp();
+  </script>
+</body>
+</html>
